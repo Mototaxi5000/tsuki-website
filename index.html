@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="TSUKI is an independent, private Minecraft Java Edition launcher built in Rust and Slint exclusively for Linux.">
+  <meta name="theme-color" content="#100e17">
+  <meta name="referrer" content="no-referrer">
+  <title>TSUKI — Minecraft Java Edition launcher for Linux</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #100e17;
+      --surface: #171422;
+      --text: #f3eef9;
+      --muted: #c4b9d0;
+      --accent: #d7c2ff;
+      --line: #3e344e;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+      --sans: system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font: 1rem/1.65 var(--sans);
+    }
+
+    a { color: var(--accent); text-underline-offset: .25em; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 5px;
+    }
+
+    .wrap { width: min(72rem, calc(100% - 3rem)); margin-inline: auto; }
+
+    .skip {
+      position: absolute;
+      inset: .5rem auto auto .5rem;
+      z-index: 2;
+      padding: .65rem 1rem;
+      transform: translateY(-150%);
+      background: var(--text);
+      color: var(--background);
+    }
+
+    .skip:focus { transform: translateY(0); }
+
+    .masthead { border-bottom: 1px solid var(--line); }
+
+    .masthead .wrap, .footer .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem 2rem;
+    }
+
+    .masthead .wrap { min-height: 4.5rem; }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .65rem;
+      color: var(--text);
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .2em;
+      text-decoration: none;
+    }
+
+    .brand-moon {
+      width: 1.6rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: linear-gradient(150deg, #f3e9ff, #ae8be8);
+      mask-image: radial-gradient(circle at 70% 27%, transparent 48%, #000 50%);
+    }
+
+    .nav { display: flex; flex-wrap: wrap; gap: .35rem clamp(.8rem, 2.5vw, 2rem); }
+    .nav a { padding-block: .35rem; font-size: .875rem; color: var(--muted); text-decoration: none; }
+    .nav a:hover { color: var(--accent); text-decoration: underline; }
+
+    .hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      background: radial-gradient(ellipse at 75% 40%, #231a35, var(--background) 66%);
+    }
+
+    .hero-inner {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      align-items: center;
+      padding-block: clamp(4rem, 9vw, 8rem);
+    }
+
+    .hero-copy { position: relative; z-index: 1; }
+
+    .eyebrow {
+      margin: 0 0 .75rem;
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 650;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; }
+
+    h1 {
+      margin-bottom: 1.1rem;
+      font-size: clamp(3.7rem, 11vw, 8rem);
+      line-height: .9;
+      letter-spacing: -.055em;
+    }
+
+    .moon-character {
+      display: inline-block;
+      vertical-align: top;
+      margin: .1em 0 0 .27em;
+      color: var(--accent);
+      font: 400 .26em/1.2 var(--sans);
+      letter-spacing: 0;
+    }
+
+    .motto {
+      margin-bottom: 1.2rem;
+      font: 400 clamp(1.4rem, 3.2vw, 2.6rem)/1.15 var(--serif);
+    }
+
+    .motto em { color: var(--accent); }
+    .intro { max-width: 38ch; margin-bottom: 1.7rem; color: var(--muted); }
+
+    .action {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      padding: .68rem 1rem;
+      border: 1px solid #776493;
+      border-radius: .25rem;
+      background: #211a30;
+      color: var(--text);
+      font-size: .875rem;
+      text-decoration: none;
+    }
+
+    .action:hover { background: #332747; }
+    .action span { color: var(--accent); }
+
+    .sky {
+      position: relative;
+      display: grid;
+      min-width: 0;
+      width: 110%;
+      aspect-ratio: 1.17;
+      margin-inline: -5%;
+      place-items: center;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 22% 19%, #dbccf9 0 1px, transparent 1.7px),
+        radial-gradient(circle at 81% 21%, #a990cb 0 1px, transparent 1.8px),
+        radial-gradient(circle at 12% 62%, #85739e 0 1px, transparent 1.8px),
+        radial-gradient(circle at 91% 62%, #cfbafb 0 1px, transparent 1.8px),
+        radial-gradient(circle at 28% 84%, #b7a0d8 0 1px, transparent 1.8px),
+        radial-gradient(circle at 76% 83%, #9f84c6 0 1px, transparent 1.8px),
+        radial-gradient(ellipse, #4730607a, transparent 68%);
+    }
+
+    .orbit {
+      position: absolute;
+      inset: 15% 1%;
+      border: 1px solid #af94de50;
+      border-radius: 50%;
+      transform: rotate(-30deg) scaleY(.57);
+    }
+
+    .orbit::after {
+      position: absolute;
+      right: 9%;
+      bottom: 13%;
+      width: .4rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #ded0ff;
+      box-shadow: 0 0 1rem #d7baff;
+      content: "";
+    }
+
+    .lunar-disc {
+      position: relative;
+      width: 61%;
+      max-width: 22rem;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 57% 30%, #b389f021 0 4%, transparent 10%),
+        radial-gradient(circle at 39% 62%, #ba9bdb28 0 5%, transparent 13%),
+        radial-gradient(circle at 68% 68%, #9c7cc91f 0 6%, transparent 19%),
+        radial-gradient(circle at 42% 38%, #4c3966, #271d39 57%, #181326 81%);
+      box-shadow: 0 0 4rem #b083ff40, inset -1px 0 2px #b496e555;
+      transform: rotate(-12deg);
+    }
+
+    .lunar-disc::before {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 28% 68%, #765c9e 0, transparent 43%),
+        radial-gradient(ellipse at 28% 35%, #8e72b9 0, transparent 27%),
+        linear-gradient(142deg, #ede0ff 4%, #d8bfff 45%, #a077de 80%);
+      mask-image: radial-gradient(circle at 68% 33%, transparent 59%, #000 60%);
+      content: "";
+    }
+
+    .lunar-disc::after {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset .28rem -.17rem .7rem #e2caffaa;
+      mask-image: linear-gradient(105deg, #000, transparent 53%);
+      content: "";
+    }
+
+    .section { padding-block: clamp(2.75rem, 6vw, 5rem); border-bottom: 1px solid var(--line); }
+
+    h2 {
+      margin-bottom: 1.35rem;
+      font-size: clamp(2rem, 4.5vw, 3.65rem);
+      line-height: 1.06;
+      letter-spacing: -.035em;
+    }
+
+    h3 { margin-bottom: .45rem; font-size: 1rem; line-height: 1.4; }
+    .section p { color: var(--muted); }
+    .section p:last-child { margin-bottom: 0; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 0;
+      padding: 0;
+      gap: 1px;
+      border: 1px solid var(--line);
+      background: var(--line);
+      list-style: none;
+    }
+
+    .feature-grid li { min-width: 0; padding: clamp(1.05rem, 2.5vw, 1.65rem); background: var(--surface); }
+    .feature-grid p, .privacy-grid p { font-size: .925rem; }
+    .feature-grid code { color: var(--accent); }
+
+    .performance { background: linear-gradient(120deg, var(--surface), var(--background)); }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 1.6rem clamp(2rem, 7vw, 6rem);
+      align-items: start;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 1.45rem;
+      margin: 0;
+      padding: 1.45rem;
+      border: 1px solid var(--line);
+    }
+
+    .metrics div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+    .metrics dt { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
+
+    .metrics dd {
+      margin: 0;
+      color: var(--accent);
+      font: 400 clamp(1.85rem, 3.8vw, 3rem)/1.05 var(--serif);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .metrics small { font: 600 .85rem var(--sans); white-space: nowrap; }
+
+    .status-note {
+      padding: 1.15rem 1.35rem;
+      border-inline-start: 2px solid #b391ed;
+      background: var(--surface);
+    }
+
+    .privacy-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .privacy-grid div { padding-top: 1.15rem; border-top: 1px solid var(--line); }
+
+    .footer { color: var(--muted); font-size: .8rem; }
+    .footer .wrap { padding-block: 1.55rem; }
+    .footer p { margin: 0; }
+    .footer a { flex: none; }
+
+    @media (max-width: 53rem) {
+      .hero-inner { grid-template-columns: 1.15fr .85fr; padding-block: 4.5rem; }
+      .wrap { width: min(72rem, calc(100% - 2.5rem)); }
+      .privacy-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+    }
+
+    @media (max-width: 40rem) {
+      .hero-inner { grid-template-columns: 1fr; padding-block: 3.25rem 1rem; }
+      .sky { width: min(100%, 24rem); margin: -.75rem auto 0; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .split { grid-template-columns: 1fr; }
+      .masthead .wrap { min-height: 4rem; gap: .5rem; }
+    }
+
+    @media (max-width: 28rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .masthead .wrap { flex-wrap: wrap; justify-content: space-between; padding-block: .7rem; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .footer .wrap { flex-wrap: wrap; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .action { transition: background-color .16s ease; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead" id="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><span class="brand-moon" aria-hidden="true"></span>TSUKI</a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#status">Status</a>
+        <a href="#privacy">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Minecraft Java Edition · Linux only</p>
+          <h1 id="title">TSUKI<span class="moon-character" lang="ja">月</span></h1>
+          <p class="motto">Minimal by design.<br><em>Powerful by nature.</em></p>
+          <p class="intro">An independent launcher in private development for managing Minecraft instances, mods, and modpacks.</p>
+          <a class="action" href="#features">Explore features <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="sky" aria-hidden="true">
+          <div class="orbit"></div>
+          <div class="lunar-disc"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">Current features</h2>
+        <ul class="feature-grid" role="list">
+          <li>
+            <h3>Vanilla, Fabric &amp; NeoForge</h3>
+            <p>Set up Minecraft Java Edition instances with Vanilla or either supported mod loader.</p>
+          </li>
+          <li>
+            <h3>Graphical instance management</h3>
+            <p>Manage separate game instances from the launcher interface.</p>
+          </li>
+          <li>
+            <h3>Modrinth integration</h3>
+            <p>Manage mods and their dependencies with integrated Modrinth support.</p>
+          </li>
+          <li>
+            <h3>Modpack import &amp; export</h3>
+            <p>Move modpack configurations in and out using the <code>.mrpack</code> format.</p>
+          </li>
+          <li>
+            <h3>Downloads &amp; Java</h3>
+            <p>Verify downloads, resume interrupted transfers, and manage Java runtimes automatically.</p>
+          </li>
+          <li>
+            <h3>Reversible operation history</h3>
+            <p>Review previous operations and undo changes supported by the launcher’s history.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section performance" id="performance" aria-labelledby="performance-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="performance-title">A small footprint</h2>
+          <p>TSUKI prioritizes low launcher overhead and a focused graphical interface. It is built in <strong>Rust</strong> with <strong>Slint</strong> for the Linux desktop.</p>
+        </div>
+        <dl class="metrics" aria-label="Development measurements">
+          <div>
+            <dt>Experimental idle PSS (proportional set size)</dt>
+            <dd>28.1 <small>MiB</small></dd>
+          </div>
+          <div>
+            <dt>Automated tests passed in the latest development report</dt>
+            <dd>217</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="status" aria-labelledby="status-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="status-title">Development status</h2>
+          <p>TSUKI is a private project. This site describes the launcher and its intended use of official Minecraft APIs for Mojang’s access review.</p>
+        </div>
+        <div class="status-note">
+          <h3>Microsoft sign-in pending approval</h3>
+          <p>Official Microsoft account sign-in is planned for Minecraft Java Edition authentication and entitlement checks. It is currently unavailable.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="privacy" aria-labelledby="privacy-title">
+      <div class="wrap">
+        <h2 id="privacy-title">Privacy policy</h2>
+        <div class="privacy-grid">
+          <div>
+            <h3>This website</h3>
+            <p>This informational site has no forms, accounts, analytics, or tracking scripts. GitHub Pages logs visitor IP addresses for security as part of hosting. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+          </div>
+          <div>
+            <h3>Launcher today</h3>
+            <p>The launcher handles instance settings, mod and modpack files, and operation history on the Linux device. It makes network requests for features such as Modrinth integration and downloads. The services receiving those requests process them under their own policies.</p>
+          </div>
+          <div>
+            <h3>Planned authentication</h3>
+            <p>Microsoft sign-in is pending approval. If enabled, the official authentication flow would process account data needed to sign in and verify access to Minecraft Java Edition. Details on the account data involved and how the launcher would handle it remain pending.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <p>TSUKI is an independent project and is unaffiliated with Mojang or Microsoft.</p>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
